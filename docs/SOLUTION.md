@@ -1,6 +1,6 @@
-# Technical Solution
+# Technical solution
 
-## X11 Dummy Monitor
+## X11 dummy monitor
 
 X11 requires a display device to initialize the desktop environment. Without a physical monitor, the X server fails to start.
 
@@ -13,11 +13,11 @@ A dummy monitor configuration provides a virtual display device that satisfies X
 
 The dummy configuration file is located at `/etc/X11/xorg.conf.d/10-dummy.conf`.
 
-## Monitor Detection Method
+## Monitor detection method
 
 The solution detects physical monitors using DRM (Direct Rendering Manager) connector status files.
 
-### Status File Location
+### Status file location
 
 ```
 /sys/class/drm/card1-*/status
@@ -28,7 +28,7 @@ Each connector (HDMI, DisplayPort, DVI) has a status file containing one of thre
 - `disconnected` - no monitor
 - `unknown` - state uncertain
 
-### Why Status File
+### Why status file
 
 The connector status file is the first property to appear during boot. EDID data and mode information become available later in the initialization sequence.
 
@@ -41,7 +41,7 @@ Status file timeline:
 
 This makes status the most reliable early boot indicator.
 
-### Why Card1
+### Why card1
 
 Most systems expose multiple DRM devices:
 - `card0` - typically the primary GPU
@@ -54,9 +54,9 @@ Verify your card assignments:
 ls -l /sys/class/drm/
 ```
 
-## Detection Modes
+## Detection modes
 
-### Boot Mode
+### Boot mode
 
 Executed via systemd service with `--boot` flag.
 
@@ -67,13 +67,13 @@ Hardware initialization during boot takes time. The script implements a retry lo
 
 This accommodates delayed hardware detection.
 
-### Hot-Plug Mode
+### Hot-plug mode
 
 Triggered by udev rules when monitors are connected or disconnected.
 
 No retry loop needed. Hardware is already initialized. Single status check suffices.
 
-## Configuration Toggle Logic
+## Configuration toggle logic
 
 ```bash
 if monitor_connected; then
@@ -95,7 +95,7 @@ The script renames the configuration file instead of modifying contents:
 
 GDM restarts only when configuration changes.
 
-## Lock File Mechanism
+## Lock file mechanism
 
 ```bash
 LOCK_FILE="/var/run/monitor-detect.lock"
@@ -105,7 +105,7 @@ flock -n 200 || exit 0
 
 The lock prevents concurrent executions. Critical during hot-plug events where multiple udev triggers may occur.
 
-## Systemd Service Timing
+## Systemd service timing
 
 ```
 [Unit]
@@ -123,7 +123,7 @@ This ensures correct configuration before GDM starts.
 
 `DefaultDependencies=no` prevents circular dependencies during early boot.
 
-## GDM Restart Strategy
+## GDM restart strategy
 
 The script restarts GDM only when configuration changes:
 
@@ -137,7 +137,7 @@ This minimizes disruption. No restart occurs if:
 - Monitor state unchanged
 - Configuration already matches current state
 
-## Status Detection Implementation
+## Status detection implementation
 
 ```bash
 monitor_connected() {
@@ -171,7 +171,7 @@ Log messages include:
 - Configuration changes
 - GDM restart triggers
 
-## Integration Points
+## Integration points
 
 The solution integrates with:
 - DRM/KMS subsystem (monitor detection)

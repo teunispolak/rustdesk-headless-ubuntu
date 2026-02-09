@@ -1,8 +1,8 @@
-# Alternatives Investigated
+# Alternatives investigated
 
-This document describes approaches considered and tested for headless Rustdesk access on Ubuntu.
+This document describes approaches considered and tested for headless RustDesk access on Ubuntu.
 
-## Approach 1: Wayland with Local Monitor
+## Approach 1: Wayland with local monitor
 
 ### Configuration
 
@@ -12,9 +12,9 @@ This document describes approaches considered and tested for headless Rustdesk a
 
 ### Operation
 
-Rustdesk connection triggers a Portal dialog on the local monitor. User must confirm "Remote interaction" permission interactively.
+RustDesk connection triggers a Portal dialog on the local monitor. User must confirm "Remote interaction" permission interactively.
 
-### Use Case
+### Use case
 
 Always have a monitor attached.
 
@@ -22,7 +22,7 @@ Always have a monitor attached.
 
 Not suitable for headless operation. Requires physical presence for each connection.
 
-## Approach 2: X11 with Static Dummy Config
+## Approach 2: X11 with static dummy config
 
 ### Configuration
 
@@ -46,7 +46,7 @@ Local monitor does not work when needed. Emergency access requires Live USB proc
 
 Solution based on [rustdesk/rustdesk#6950](https://github.com/rustdesk/rustdesk/discussions/6950).
 
-## Approach 3: X11 with Boot-Time Monitor Detection
+## Approach 3: X11 with boot-time monitor detection
 
 ### Configuration
 
@@ -65,7 +65,7 @@ Script detects monitor presence during boot:
 
 Monitors DRM connector status files for `connected` state.
 
-#### Status File Detection
+#### Status file detection
 
 ```bash
 monitor_connected() {
@@ -79,7 +79,7 @@ monitor_connected() {
 }
 ```
 
-#### Boot Retry Loop
+#### Boot retry loop
 
 ```bash
 MAX_TRIES=8
@@ -99,7 +99,7 @@ done
 
 Headless operation with option to plug in monitor and reboot when local access needed.
 
-### Improvement Over Approach 2
+### Improvement over Approach 2
 
 No emergency recovery needed. Simply connect monitor and reboot.
 
@@ -107,7 +107,7 @@ No emergency recovery needed. Simply connect monitor and reboot.
 
 Requires reboot when connecting or disconnecting monitor.
 
-## Approach 4: X11 with Hot-Plug Support
+## Approach 4: X11 with hot-plug support
 
 ### Configuration
 
@@ -121,13 +121,13 @@ System responds to monitor connect/disconnect events without reboot:
 - Monitor connected while running: disable dummy config, restart GDM
 - Monitor disconnected while running: enable dummy config, restart GDM
 
-### Udev Rule
+### Udev rule
 
 ```
 ACTION=="change", KERNEL=="card[0-9]-*", SUBSYSTEM=="drm", RUN+="/usr/local/bin/monitor-detect.sh"
 ```
 
-### Detection Logic
+### Detection logic
 
 ```bash
 if [ "$BOOT_MODE" = true ]; then
@@ -148,7 +148,7 @@ else
 fi
 ```
 
-### Configuration Change Detection
+### Configuration change detection
 
 ```bash
 config_changed=false
@@ -174,15 +174,15 @@ fi
 
 Headless operation with ability to plug and unplug monitor on the fly.
 
-### Final Solution
+### Final solution
 
 This approach was selected as the final implementation.
 
-## Status vs EDID Detection
+## Status vs EDID detection
 
 Two methods were evaluated for monitor detection.
 
-### Status File Method (Chosen)
+### Status file method (Chosen)
 
 Checks `/sys/class/drm/card1-*/status` for `connected` state.
 
@@ -207,7 +207,7 @@ monitor_connected() {
 }
 ```
 
-### EDID Method (Investigated)
+### EDID method (Investigated)
 
 Reads `/sys/class/drm/card1-*/edid` for monitor identification data.
 
@@ -234,7 +234,7 @@ monitor_connected() {
 }
 ```
 
-### Boot Sequence Timeline
+### Boot sequence timeline
 
 Based on DRM initialization:
 
@@ -244,7 +244,7 @@ Based on DRM initialization:
 4. EDID read from monitor
 5. Display modes calculated
 
-### Decision Rationale
+### Decision rationale
 
 Status file method chosen for:
 - Earlier availability during boot
@@ -258,7 +258,7 @@ EDID method provides additional data but unnecessary for this use case.
 
 Analysis based on [DRM/KMS documentation](https://wiki.st.com/stm32mpu/wiki/How_to_get_name_and_current_status_of_a_DRM_connector) and boot-time testing.
 
-## Comparison Summary
+## Comparison summary
 
 | Approach | Headless | Local Monitor | Reboot Required | Hot-Plug | Emergency Recovery |
 |----------|----------|---------------|-----------------|----------|-------------------|

@@ -5,7 +5,7 @@
 - Ubuntu 24.04 LTS Desktop
 - Root or sudo access
 - X11 display server (Wayland must be disabled)
-- Rustdesk installed
+- RustDesk installed
 
 ## Switch from Wayland to X11
 
@@ -29,23 +29,23 @@ echo $XDG_SESSION_TYPE
 
 Output should be `x11`.
 
-## Install Monitor Detection
+## Install monitor detection
 
-### 1. Install Script
+### Install script
 
 ```bash
 sudo cp scripts/monitor-detect.sh /usr/local/bin/
 sudo chmod +x /usr/local/bin/monitor-detect.sh
 ```
 
-### 2. Install Dummy Configuration
+### Install dummy configuration
 
 ```bash
 sudo mkdir -p /etc/X11/xorg.conf.d
 sudo cp config/10-dummy.conf /etc/X11/xorg.conf.d/
 ```
 
-### 3. Install Systemd Service
+### Install Systemd service
 
 ```bash
 sudo cp systemd/monitor-detect-boot.service /etc/systemd/system/
@@ -53,7 +53,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable monitor-detect-boot.service
 ```
 
-### 4. Optional: Install Udev Rules for Hot-Plug
+### Optional: Install Udev rules for hot-plug
 
 Create `/etc/udev/rules.d/99-monitor-detect.rules`:
 
@@ -68,7 +68,7 @@ sudo udevadm control --reload-rules
 
 ## Testing
 
-### Test Boot Detection
+### Test boot detection
 
 Reboot with monitor disconnected:
 ```bash
@@ -90,7 +90,7 @@ Verify dummy config is active:
 ls -l /etc/X11/xorg.conf.d/10-dummy.conf
 ```
 
-### Test Hot-Plug
+### Test hot-plug
 
 Connect or disconnect monitor while system is running.
 
@@ -106,7 +106,7 @@ ls -l /etc/X11/xorg.conf.d/10-dummy.conf*
 
 ## Troubleshooting
 
-### Service Fails to Start
+### Service fails to start
 
 Check service status:
 ```bash
@@ -118,7 +118,7 @@ Check script permissions:
 ls -l /usr/local/bin/monitor-detect.sh
 ```
 
-### Dummy Config Not Toggling
+### Dummy config not toggling
 
 Verify correct DRM card:
 ```bash
@@ -130,7 +130,7 @@ If using card0 instead of card1, edit script to change:
 for status_file in /sys/class/drm/card0-*/status; do
 ```
 
-### GDM Restart Not Working
+### GDM restart not working
 
 Check GDM service name:
 ```bash
@@ -140,14 +140,14 @@ systemctl status gdm.service
 
 Edit script if needed to match your system.
 
-### Monitor Not Detected at Boot
+### Monitor not detected at boot
 
 Increase retry count in script. Edit `/usr/local/bin/monitor-detect.sh`:
 ```bash
 MAX_TRIES=16  # increase from 8
 ```
 
-### Hot-Plug Not Working
+### Hot-plug not working
 
 Verify udev rules are loaded:
 ```bash

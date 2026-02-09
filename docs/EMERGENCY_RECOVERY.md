@@ -1,11 +1,11 @@
-# Emergency Recovery
+# Emergency recovery
 
 This procedure recovers access when network configuration is broken or the system cannot be reached remotely.
 
-## When Recovery Is Needed
+## When recovery is needed
 
 - Network configuration disabled or corrupted
-- Cannot connect via Rustdesk
+- Cannot connect via RustDesk
 - System running with static dummy config (Approach 2)
 - Need local GUI access for troubleshooting
 
@@ -15,7 +15,7 @@ This procedure recovers access when network configuration is broken or the syste
 - Physical access to the machine
 - Monitor, keyboard, and mouse
 
-## Recovery Procedure
+## Recovery procedure
 
 ### 1. Create Live USB
 
@@ -23,27 +23,27 @@ Create Ubuntu 24.04 installation media using balenaEtcher or similar tool.
 
 Reference: [Ubuntu USB creation guide](https://documentation.ubuntu.com/desktop/en/latest/how-to/create-a-bootable-usb-stick/)
 
-### 2. Connect Hardware
+### Connect hardware
 
 - Insert Live USB stick into front USB port
 - Connect monitor to HDMI port
 - Connect keyboard and mouse to rear USB ports
 
-### 3. Boot from Live USB
+### Boot from Live USB
 
 - Power on system
 - Press F2 immediately to enter BIOS setup
 - Set UEFI USB as first boot device
 - Exit BIOS (system reboots from USB stick)
 
-### 4. Start Ubuntu Live Environment
+### Start Ubuntu Live environment
 
 - Select "Try or Install Ubuntu" (or wait for auto-selection)
 - Live environment loads (uses Wayland by default)
 - System SSD appears in left sidebar
 - Network shows "ubuntu.local" (this is the Live USB, not your system)
 
-### 5. Enable Wayland on System SSD
+### Enable Wayland on system SSD
 
 Mount the system SSD and edit GDM configuration.
 
@@ -67,19 +67,19 @@ Unmount:
 sudo umount /mnt
 ```
 
-### 6. Shutdown and Remove USB
+### Shutdown and remove USB
 
 - Click power button (top right)
 - Select "Power Off"
 - Remove USB stick when system powers down
 
-### 7. Boot from System SSD
+### Boot from system SSD
 
 - Power on system
 - System boots from SSD
 - GDM login screen appears on monitor
 
-### 8. Login with Wayland
+### Login with Wayland
 
 - Select user account
 - Click gear icon (bottom right of login screen)
@@ -88,17 +88,17 @@ sudo umount /mnt
 
 Desktop loads using Wayland.
 
-### 9. Repair System
+### Repair system
 
 Fix network configuration or other issues.
 
 Test network connectivity before proceeding.
 
-Do not attempt Rustdesk connection while using Wayland. Rustdesk requires X11.
+Do not attempt RustDesk connection while using Wayland. RustDesk requires X11.
 
-### 10. Restore X11 Configuration
+### Restore X11 configuration
 
-After repairs are complete, restore X11 for Rustdesk.
+After repairs are complete, restore X11 for RustDesk.
 
 Edit GDM configuration:
 ```bash
@@ -110,19 +110,19 @@ Set:
 WaylandEnable=false
 ```
 
-### 11. Return to Headless Operation
+### Return to headless operation
 
 - Power off system
 - Disconnect monitor, keyboard, and mouse
 - Power on system
 - System boots headless with X11
-- Connect via Rustdesk
+- Connect via RustDesk
 
-## Alternative: Disable Dummy Config via Live USB
+## Alternative: Disable dummy config via Live USB
 
 If the system has a static dummy configuration (Approach 2) and you need local monitor access:
 
-### Mount and Rename Dummy Config
+### Mount and rename dummy config
 
 ```bash
 # Mount system partition
@@ -138,7 +138,7 @@ sudo umount /mnt
 
 Boot normally. System will use physical monitor instead of dummy configuration.
 
-## BIOS Access
+## BIOS access
 
 - Power on
 - Press F2 during boot
@@ -167,9 +167,9 @@ System will automatically manage dummy configuration based on monitor presence.
 - System SSD uses X11 when `WaylandEnable=false`
 - "ubuntu.local" hostname indicates Live USB, not system installation
 - Always verify network configuration before disconnecting monitor
-- Test Rustdesk connection before leaving system headless
+- Test RustDesk connection before leaving system headless
 
-## Device Names
+## Device names
 
 System SSD partition may vary:
 - `/dev/sda2` - common on systems with single disk

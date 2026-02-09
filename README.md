@@ -1,27 +1,29 @@
-# Rustdesk Headless Ubuntu
+# Headless Ubuntu setup for RustDesk
 
-Monitor detection and X11 configuration management for headless Rustdesk remote access on Ubuntu.
+## Goal
 
-## Problem
+Enable RustDesk to access a headless Ubuntu server.
 
-Rustdesk and X11 require a display device to start the desktop environment. Without a physical monitor or HDMI dongle, remote access fails with `Remote error: no Display`.
+## Key issues
+
+**RustDesk and X11** - Wayland has become the default display driver in Ubuntu. RustDesk version 1.4.4 however needs a X11 session on the Ubuntu server to connect to.
+
+**X11 and headless** - X11 needs a display device to start the desktop environment. Without a physical monitor or HDMI dongle, X11 fails and RustDesk throws a `Remote error: no Displays` message.
 
 ## Solution
 
-This system detects HDMI monitor presence at boot and during hot-plug events, then toggles an X11 dummy monitor configuration:
+Detect monitor presence. Depending on the outcome, use the physical monitor or a virtual monitor:
 
-- Monitor connected: disable dummy config, use physical display
-- No monitor: enable dummy config, provide virtual display for headless operation
+- Monitor connected:    disable dummy config file, use physical display
+- No monitor connected:  enable dummy config file to provide virtual display for headless operation
 
-The solution supports:
-- Boot-time detection with retry loop (hardware initialization delay)
-- Hot-plug detection via udev rules
-- Minimal GDM restarts (only when configuration changes)
+Use the following mechanisms:
+- Boot-time detection (with a retry loop to match hardware initialization delay)
+- Hot-plug detection (via udev rules)
+- GDM restarts (when plugging or unplugging a monitor)
 - Lock file to prevent concurrent executions
 
-## Quick Start
-
-See [INSTALLATION.md](docs/INSTALLATION.md) for complete setup instructions.
+## Quick start
 
 Basic installation:
 1. Copy `scripts/monitor-detect.sh` to `/usr/local/bin/`
@@ -30,10 +32,12 @@ Basic installation:
 4. Enable X11 (set `WaylandEnable=false` in `/etc/gdm3/custom.conf`)
 5. Enable the systemd service
 
-## Requirements
+See [INSTALLATION.md](docs/INSTALLATION.md) for complete setup instructions.
+
+## Main components
 
 - Ubuntu 24.04 LTS
-- X11 (Wayland not supported by Rustdesk)
+- RustDesk v 1.4.4
 - Physical or virtual display device
 
 ## Documentation
@@ -43,16 +47,16 @@ Basic installation:
 - [ALTERNATIVES.md](docs/ALTERNATIVES.md) - Approaches considered and tested
 - [EMERGENCY_RECOVERY.md](docs/EMERGENCY_RECOVERY.md) - Recovery procedures
 
-## Approach Evolution
+## Approach evolution
 
-This solution evolved through four approaches:
+The setup was created in the following increments:
 
-1. **Wayland with local monitor** - requires interactive confirmation
-2. **Static dummy config** - works headless but blocks local monitor use
-3. **Boot-time detection** - dynamic configuration based on monitor presence
-4. **Hot-plug support** - adds runtime detection for monitor connect/disconnect
+1. **Dedicated X11 session under Wayland** - requires user confirmation on a physical monitor
+2. **Dummy monitor** - headless; cumbersome to add a physical monitor if needed
+3. **Boot-time monitor detection** - headless; attach physical monitor and reboot if needed
+4. **Hot-plug support** - headless; connect/disconnect a physical monitor on the fly
 
-See [ALTERNATIVES.md](docs/ALTERNATIVES.md) for detailed comparison.
+See [ALTERNATIVES.md](docs/ALTERNATIVES.md) for details.
 
 ## License
 
@@ -60,4 +64,6 @@ MIT License - see LICENSE file for details.
 
 ## Credits
 
-Dummy configuration approach based on discussion in [rustdesk/rustdesk#6950](https://github.com/rustdesk/rustdesk/discussions/6950).
+Dummy monitor approach based on discussion in [rustdesk/rustdesk#6950](https://github.com/rustdesk/rustdesk/discussions/6950).
+
+Toggling the dummy monitor configuration file depending on physical monitor presence: [StackExchange](https://superuser.com/questions/1774401/how-to-create-a-hotpluggable-dummy-monitor-in-x11)
