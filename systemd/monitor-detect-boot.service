@@ -1,0 +1,15 @@
+# /etc/systemd/system/monitor-detect-boot.service
+
+[Unit]
+Description=Detect monitor at boot and configure X11
+Before=display-manager.service
+After=systemd-udev-settle.service
+DefaultDependencies=no
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/monitor-detect.sh --boot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target
